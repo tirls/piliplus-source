@@ -1,0 +1,62 @@
+name: Update source
+
+on:
+  schedule:
+    - cron: "17 2 * * *"   # 每天 UTC 02:17（北京时间 10:17）
+  workflow_dispatch:        # 也可以在 Actions 页面手动运行
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-source
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 固定 altgen 版本：以后就算这个包被改了，也不会自动用上新版本
+      - name: Install altgen
+        run: pip install "altgen==0.2.12"
+
+      - name: Generate apps.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: altgen -c piliplus.toml -o apps.json.new
+
+      # 安全检查：所有下载地址都必须来自官方仓库的 Releases，否则中止、不提交
+      - name: Verify download URLs
+        run: |
+          python - <<'EOF'
+          import json, sys
+          PREFIX = "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/"
+          data = json.load(open("apps.json.new", encoding="utf-8"))
+          urls = [v["downloadURL"] for a in data["apps"] for v in a.get("versions", [])]
+          if not urls:
+              sys.exit("没有找到任何版本，中止")
+          bad = [u for u in urls if not u.startswith(PREFIX)]
+          if bad:
+              sys.exit("发现非官方下载地址，中止：\n" + "\n".join(bad))
+          print(f"检查通过：{len(urls)} 个下载地址都来自官方仓库")
+          EOF
+          mv apps.json.new apps.json
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- apps.json && git ls-files --error-unmatch apps.json >/dev/null 2>&1; then
+            echo "没有新版本"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add apps.json
+          git commit -m "Update PiliPlus source"
+          git push

@@ -1,0 +1,43 @@
+# altgen 配置：从 PiliPlus 官方 GitHub Releases 生成 SideStore / AltStore 源
+# 本地运行：altgen -c piliplus.toml
+
+[github]
+# 只读取官方仓库的 Releases
+repo = "bggRGjQaUbCoE/PiliPlus"
+
+[source]
+name = "PiliPlus（自托管）"
+subtitle = "从官方 Releases 自动生成"
+description = "每天从 bggRGjQaUbCoE/PiliPlus 官方 Releases 生成的私人源"
+icon_url = "https://github.com/bggRGjQaUbCoE/PiliPlus/raw/main/assets/images/logo/logo.png"
+website = "https://github.com/bggRGjQaUbCoE/PiliPlus"
+tint_color = "#73b480"
+
+[app]
+name = "PiliPlus"
+# 官方 iOS 构建使用的 bundle id（见官方仓库 ios/Runner.xcodeproj）
+bundle_identifier = "com.example.piliplus"
+developer_name = "bggRGjQaUbCoE"
+subtitle = "第三方哔哩哔哩客户端"
+description = "PiliPlus 官方 GitHub Releases 中的 iOS 构建"
+icon_url = "https://github.com/bggRGjQaUbCoE/PiliPlus/raw/main/assets/images/logo/logo.png"
+screenshots = [
+  "https://raw.githubusercontent.com/bggRGjQaUbCoE/PiliPlus/refs/heads/main/assets/screenshots/home.png",
+  "https://raw.githubusercontent.com/bggRGjQaUbCoE/PiliPlus/refs/heads/main/assets/screenshots/bangumi.png",
+  "https://raw.githubusercontent.com/bggRGjQaUbCoE/PiliPlus/refs/heads/main/assets/screenshots/dynamic.png",
+]
+tint_color = "#73b480"
+min_os_version = "14.0"
+
+[versions]
+strip_v_prefix = true
+include_prereleases = false
+asset_pattern = "\\.ipa$"
+build_version_pattern = "\\+(\\d+)\\.ipa$"
+
+[news]
+enabled = true
+max_entries = 0
+
+[output]
+path = "apps.json"
